@@ -1,4 +1,4 @@
-name: Build AriosMenuUI iOS Dylib
+name: Build DylibIOS UI Metal Dylib
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Checkout AriosBuild repository
+      - name: Checkout dylibios repository
         uses: actions/checkout@v4
 
       - name: Verify zip and extract AriosMenuKey.mm
@@ -35,11 +35,11 @@ jobs:
             -framework QuartzCore \
             -framework Security \
             build_work/extras/AriosMenuKey.mm \
-            -o build_work/AriosMenuUI.dylib
+            -o build_work/DylibIOSMenuUI.dylib
 
       - name: Upload compiled dylib artifact
         uses: actions/upload-artifact@v4
         with:
-          name: arios-menu-ui-dylib
-          path: build_work/AriosMenuUI.dylib
+          name: dylibios-menu-ui-dylib
+          path: build_work/DylibIOSMenuUI.dylib
           if-no-files-found: error
