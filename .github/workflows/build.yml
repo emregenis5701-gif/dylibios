@@ -1,0 +1,45 @@
+name: Build AriosMenuUI iOS Dylib
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ui-dylib:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout AriosBuild repository
+        uses: actions/checkout@v4
+
+      - name: Verify zip and extract AriosMenuKey.mm
+        run: |
+          test -f Tum_Paket_ve_Offsetler.zip
+          mkdir -p build_work
+          unzip -q -o Tum_Paket_ve_Offsetler.zip "extras/AriosMenuKey.mm" -d build_work
+
+      - name: Compile arm64 UI/Metal dylib
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang++ \
+            -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=14.0 \
+            -fobjc-arc \
+            -dynamiclib \
+            -framework Foundation \
+            -framework UIKit \
+            -framework Metal \
+            -framework MetalKit \
+            -framework QuartzCore \
+            -framework Security \
+            build_work/extras/AriosMenuKey.mm \
+            -o build_work/AriosMenuUI.dylib
+
+      - name: Upload compiled dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arios-menu-ui-dylib
+          path: build_work/AriosMenuUI.dylib
+          if-no-files-found: error
